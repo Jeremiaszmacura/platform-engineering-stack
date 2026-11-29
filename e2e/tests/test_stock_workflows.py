@@ -9,7 +9,7 @@ from datetime import date, timedelta
 import pytest
 import requests
 
-from cluster import REQUEST_TIMEOUT_SECONDS, STOCK_APP_URL, JsonObject, read_counter
+from cluster import REQUEST_TIMEOUT_SECONDS, STOCK_APP_URL, JsonObject, read_counter, utc_today
 
 SYMBOL = "AAPL"
 PERIOD_DAYS = 30
@@ -57,7 +57,7 @@ def fetch_ledger(symbol: str) -> JsonObject | None:
 def unsynced_period() -> Period:
     """Return a window starting before anything synced, so the provider must be called even on a warm cluster."""
     ledger = fetch_ledger(SYMBOL)
-    end = date.today() - timedelta(days=7)
+    end = utc_today() - timedelta(days=7)
     if ledger and ledger["firstSyncedDate"]:
         end = date.fromisoformat(ledger["firstSyncedDate"]) - timedelta(days=1)
     return Period(start=end - timedelta(days=PERIOD_DAYS), end=end)

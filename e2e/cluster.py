@@ -3,6 +3,7 @@
 import subprocess  # nosec B404 - runs kubectl with fixed arguments
 import time
 from collections.abc import Callable
+from datetime import UTC, date, datetime
 from typing import Any
 
 import requests
@@ -44,6 +45,11 @@ SERVICE_URLS = {
     "documentation": DOCS_URL,
     "vault": VAULT_URL,
 }
+
+
+def utc_today() -> date:
+    """Return today's date in UTC, the clock stock-app validates against."""
+    return datetime.now(UTC).date()
 
 
 def https(url: str) -> str:
