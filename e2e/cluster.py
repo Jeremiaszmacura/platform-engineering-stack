@@ -3,6 +3,7 @@
 import subprocess  # nosec B404 - runs kubectl with fixed arguments
 import time
 from collections.abc import Callable
+from datetime import UTC, date, datetime
 from typing import Any
 
 import requests
@@ -103,3 +104,8 @@ def query_prometheus_value(promql: str) -> float:
     if not result:
         return 0.0
     return float(result[0]["value"][1])
+
+
+def utc_today() -> date:
+    """Return today's date in UTC, the clock stock-app validates against."""
+    return datetime.now(UTC).date()

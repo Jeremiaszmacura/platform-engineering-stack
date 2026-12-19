@@ -3,21 +3,21 @@
 502/503 need a broken provider or database and are covered by stock-app/tests/test_routes.py.
 """
 
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 import requests
 from openapi_core import OpenAPI
 import yaml
 
-from cluster import REQUEST_TIMEOUT_SECONDS, STOCK_APP_URL
+from cluster import REQUEST_TIMEOUT_SECONDS, STOCK_APP_URL, utc_today
 from contract import conforming
 
 SYMBOL = "AAPL"
 PROVIDER_TIMEOUT_SECONDS = 60
 
 # A year ending a week ago, so it holds settled sessions with any provider.
-WINDOW_END = date.today() - timedelta(days=7)
+WINDOW_END = utc_today() - timedelta(days=7)
 WINDOW_START = WINDOW_END - timedelta(days=365)
 WINDOW = {"start": WINDOW_START.isoformat(), "end": WINDOW_END.isoformat()}
 
@@ -101,7 +101,7 @@ INVALID_WINDOWS = [
     pytest.param({"end": WINDOW_END.isoformat()}, id="missing-start"),
     pytest.param({"start": WINDOW_END.isoformat(), "end": WINDOW_START.isoformat()}, id="inverted"),
     pytest.param(
-        {"start": WINDOW_START.isoformat(), "end": (date.today() + timedelta(days=1)).isoformat()},
+        {"start": WINDOW_START.isoformat(), "end": (utc_today() + timedelta(days=1)).isoformat()},
         id="future-end",
     ),
     pytest.param(
