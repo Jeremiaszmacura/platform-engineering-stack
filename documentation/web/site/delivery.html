@@ -76,12 +76,28 @@ make test-e2e E2E_PYTEST_ARGS='-k stock'   # scope with -k</pre></div>
       <tr><td>Go or Python code</td><td><code>make lint test-unit</code></td></tr>
       <tr><td><code>stock-app/openapi.yaml</code></td><td><code>cd stock-app &amp;&amp; tox -e api</code>, then <code>make lint test-unit</code></td></tr>
       <tr><td>A frontend, or this site</td><td><code>make build-frontend test-unit-frontend</code>, and for the site <code>cd documentation &amp;&amp; go test ./...</code></td></tr>
-      <tr><td>Alert rules (<code>alerts.yml</code>)</td><td><code>make test-rules</code>, then <code>./recreate-cluster.sh &amp;&amp; make test-e2e</code></td></tr>
-      <tr><td>Manifests, <code>recreate-cluster.sh</code>, monitoring, Vault</td><td><code>./recreate-cluster.sh &amp;&amp; make test-e2e</code></td></tr>
+      <tr><td>Alert rules (<code>alerts.yml</code>)</td><td><code>make test-rules</code>, then <a href="#reuse">deploy the change</a> and <code>make test-e2e</code></td></tr>
+      <tr><td>Manifests, monitoring, Vault</td><td><a href="#reuse">deploy the change</a>, then <code>make test-e2e</code></td></tr>
+      <tr><td><code>recreate-cluster.sh</code>, <code>platform/kind-cluster.yaml</code></td><td><code>./recreate-cluster.sh &amp;&amp; make test-e2e</code></td></tr>
     </tbody></table></div>
   <p>Claude Code runs this table for you: when it stops, <code>.claude/hooks/stop-checks.sh</code> runs the
     rows that match the files it edited and sends it back to fix any failure. For cluster files it asks Claude
-    to run the end-to-end tests instead, since they need a fresh cluster.</p>
+    to deploy the change and run the end-to-end tests instead.</p>
+  <h3 id="reuse">Test on the running cluster</h3>
+  <p>If <code>kind get clusters</code> lists <code>sample-cluster</code>, deploy only what changed. That takes less time than
+    recreating the cluster and keeps its data.</p>
+  <div class="cmd"><pre># Manifests: -k if the directory has a kustomization.yaml, otherwise -f
+kubectl --context kind-sample-cluster apply -k monitoring/grafana/k8s
+kubectl --context kind-sample-cluster apply -f stock-app/k8s
+
+# Code of an own image: build it, load it into the nodes, restart the pods
+docker build -t stock-app:dev stock-app
+kind load docker-image stock-app:dev --name sample-cluster
+kubectl --context kind-sample-cluster rollout restart deployment/stock-app -n apps
+kubectl --context kind-sample-cluster rollout status deployment/stock-app -n apps</pre></div>
+  <p>Recreate the cluster when it is missing or broken, or when the change only shows on a fresh one: an immutable field
+    such as a StatefulSet's <code>serviceName</code>, or a script that runs only on an empty database.
+    <code>kubectl apply</code> doesn't delete an object whose manifest you removed, so delete that object yourself.</p>
 </section>
 
 <section class="chapter" id="ci">

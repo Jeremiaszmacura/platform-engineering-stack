@@ -14,6 +14,12 @@ Programming rules live in `.claude/rules/`: `clean-code.md` always applies, `go.
 - When adding a component, follow "Add a component" in `documentation/web/site/delivery.html`.
 - Before modifying the project's source code, always read and follow the design decisions in @documentation/web/site/design.html. If the design is unclear, ask for clarification before proceeding.
 
+## Local cluster
+
+- Before testing on a cluster, run `kind get clusters`. If `sample-cluster` is listed, reuse it: deploy only what you changed, as described in "Test on the running cluster" in `documentation/web/site/delivery.html`.
+- Run `./recreate-cluster.sh` only when the cluster is missing, is broken beyond a simple fix, or the change can only be tested on a fresh one (the script itself, `platform/kind-cluster.yaml`, immutable fields, first-start setup). It deletes the old cluster with all its data, so say why before running it.
+- Never create a second cluster (another kind name, minikube, Docker Desktop Kubernetes). Pass `--context kind-sample-cluster` to every `kubectl` command.
+
 ## Planning
 
 - At the end of each plan, provide a list of any unresolved questions that need answers. Keep the questions extremely concise.
