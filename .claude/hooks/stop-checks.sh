@@ -27,7 +27,7 @@ run_checks rules test-rules
 
 if [[ -f "$cache/cluster-changed" ]]; then
     rm -f "$cache/cluster-changed"
-    echo "Cluster files changed: run ./recreate-cluster.sh && make test-e2e, or tell the user why not." >&2
+    echo "Cluster files changed: deploy them to the existing sample-cluster ('Local cluster' in CLAUDE.md says when to recreate it), then run make test-e2e, or tell the user why not." >&2
     failed=1
 fi
 
